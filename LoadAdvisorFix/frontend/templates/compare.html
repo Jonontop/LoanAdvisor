@@ -1,0 +1,125 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- Header -->
+<div class="bg-navy-50/50 border-b border-navy-100/40">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+            <h1 class="font-display text-2xl text-navy-900">{{ t.compare.title }}</h1>
+            <p class="text-sm text-navy-400 mt-1">
+                {{ amount | format_currency }} · {{ termMonths }} {{ t.home.calculator.termUnit }} · {{ loanTypeName }}
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="window.location.reload();" class="bg-white border border-navy-200/60 text-sm px-4 py-2.5 rounded-lg flex items-center gap-2 hover:bg-navy-50 transition text-navy-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                {{ t.compare.refreshBtn }}
+            </button>
+            <a href="/recommend?amount={{ amount }}&termMonths={{ termMonths }}&loanType={{ loanType }}&lang={{ lang }}"
+               class="bg-navy-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-navy-800 transition shadow-sm">
+                {{ t.compare.seeRecommendation }}
+                <svg class="w-4 h-4 inline-block ml-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8 py-10 space-y-12">
+
+    <!-- Chart -->
+    <div>
+        <h2 class="text-xs font-bold tracking-widest uppercase text-navy-400 mb-4">{{ t.compare.totalCostAnalysis }}</h2>
+        <div class="bg-white border border-navy-100/50 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-end justify-between h-52 pt-4 relative border-b border-navy-100/40">
+                {% for item in chart_data %}
+                    <div class="flex flex-col items-center flex-1 group h-full justify-end relative px-2">
+                        <div class="absolute bottom-full mb-3 bg-navy-900 text-white text-xs px-3 py-1.5 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition duration-200 pointer-events-none whitespace-nowrap z-20">
+                            {{ item.name }}<br><span class="font-display text-gold-400">{{ item.totalCost | format_currency }}</span>
+                        </div>
+                        <div class="w-full rounded-t-lg transition-all duration-500 {{ 'bg-gradient-to-t from-gold-600 to-gold-400' if item.rank == 1 else 'bg-navy-200/70' }}"
+                             style="height: {{ item.height_percentage }}%;"></div>
+                        <span class="text-[10px] text-navy-400 mt-2.5 truncate w-full text-center font-medium">{{ item.name }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards -->
+    <div>
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-xs font-bold tracking-widest uppercase text-navy-400">{{ t.compare.detailedBreakdown }}</h2>
+            {% if savings > 0 %}
+                <span class="bg-gold-50 text-gold-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-gold-200/60">
+                    {{ t.compare.saveUpTo }} {{ savings | format_currency }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for res in results %}
+                {% set is_winner = res.rank == 1 %}
+                <div class="bg-white rounded-2xl border relative flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-navy-950/5 {{ 'border-gold-300 shadow-md shadow-gold-500/10' if is_winner else 'border-navy-100/50' }}">
+
+                    {% if is_winner %}
+                        <div class="absolute top-0 right-0 bg-gradient-to-l from-gold-500 to-gold-400 text-white text-[10px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-bl-xl">
+                            {{ t.compare.bestPick }}
+                        </div>
+                    {% endif %}
+
+                    <div class="p-6 space-y-5">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl overflow-hidden bg-navy-50 flex items-center justify-center border border-navy-100/50">
+                                <img src="{{ res.offer.bankLogoUrl }}" alt="{{ res.offer.bankName }}" class="w-9 h-9 object-contain" loading="lazy"
+                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                                <div class="hidden items-center justify-center w-9 h-9 text-white font-bold text-xs rounded-lg {{ res.offer.bankLogoColor }}">
+                                    {{ res.offer.bankLogo }}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-navy-800">{{ res.offer.bankName }}</h3>
+                                <span class="text-xs text-navy-400">{{ res.offer.loanTypeName }}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-navy-50/50 p-4 rounded-xl">
+                            <p class="text-[10px] text-navy-400 uppercase tracking-wider font-semibold mb-1">{{ t.compare.totalCost }}</p>
+                            <p class="font-display text-2xl text-navy-900">{{ res.totalCost | format_currency }}</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <p class="text-navy-400 text-xs">{{ t.compare.monthly }}</p>
+                                <p class="font-semibold text-navy-700">{{ res.monthlyPayment | format_currency }}</p>
+                            </div>
+                            <div>
+                                <p class="text-navy-400 text-xs">{{ t.compare.totalInterest }}</p>
+                                <p class="font-semibold text-red-500">{{ res.totalInterest | format_currency }}</p>
+                            </div>
+                            <div>
+                                <p class="text-navy-400 text-xs">{{ t.compare.nominalRate }}</p>
+                                <p class="font-semibold text-navy-700">{{ res.offer.nominalRate | format_rate }}</p>
+                            </div>
+                            <div>
+                                <p class="text-navy-400 text-xs">{{ t.compare.effectiveRate }}</p>
+                                <p class="font-semibold text-navy-700">{{ res.offer.effectiveRate | format_rate }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6">
+                        <a href="{{ res.offer.url }}" target="_blank" rel="noopener noreferrer" class="block">
+                            <button class="w-full text-sm font-semibold py-2.5 px-4 rounded-xl transition-all duration-200 {{ 'bg-navy-900 text-white hover:bg-navy-800 shadow-sm' if is_winner else 'bg-navy-50 text-navy-700 hover:bg-navy-100 border border-navy-100' }}">
+                                {{ t.compare.viewOn }} {{ res.offer.bankName }}
+                            </button>
+                        </a>
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

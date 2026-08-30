@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ t.footer }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>€</text></svg>">
+    <title>LoanCompare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+                        display: ['DM Serif Display', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        navy: { 50: '#f0f3f8', 100: '#dce3ef', 200: '#b8c7df', 300: '#8ba3c9', 400: '#5e7fb3', 500: '#3d5f96', 600: '#2d4a7a', 700: '#1e3460', 800: '#142548', 900: '#0c1830', 950: '#060d1a' },
+                        gold: { 50: '#fdf8ed', 100: '#f9edcc', 200: '#f2d994', 300: '#ebc45c', 400: '#e4b035', 500: '#c99a28', 600: '#a67a1e', 700: '#825b1a', 800: '#6b491c', 900: '#5a3c1c', 950: '#341e0b' },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #fafbfd; color: #1a1f2e; }
+        .lang-btn { transition: all 0.2s ease; }
+        .lang-btn.active { background: #0c1830; color: #fff; }
+        .lang-btn:not(.active) { background: transparent; color: #8ba3c9; }
+        .lang-btn:not(.active):hover { color: #1a1f2e; }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <nav class="border-b border-navy-100/60 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="container mx-auto max-w-6xl px-5 md:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg bg-navy-900 flex items-center justify-center shadow-sm">
+                    <span class="text-gold-400 font-display text-lg leading-none">€</span>
+                </div>
+                <span class="font-display text-xl text-navy-900 tracking-tight">LoanCompare</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="/set-lang?lang=en&next={{ request.path }}" class="lang-btn text-xs font-medium px-3 py-1.5 rounded-full {{ 'active' if lang == 'en' }}">EN</a>
+                <a href="/set-lang?lang=sl&next={{ request.path }}" class="lang-btn text-xs font-medium px-3 py-1.5 rounded-full {{ 'active' if lang == 'sl' }}">SL</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-navy-100/40 bg-navy-950 py-10 mt-16">
+        <div class="container mx-auto px-5 md:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded bg-navy-800 flex items-center justify-center">
+                        <span class="text-gold-400 font-display text-sm">€</span>
+                    </div>
+                    <span class="font-display text-sm text-navy-300">LoanCompare</span>
+                </div>
+                <p class="text-xs text-navy-500">{{ t.footer }}</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

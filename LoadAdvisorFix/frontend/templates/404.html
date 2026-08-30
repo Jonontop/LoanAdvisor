@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="flex-grow flex items-center justify-center py-24">
+    <div class="text-center max-w-md px-5 space-y-7">
+        <div class="font-display text-7xl text-navy-200">404</div>
+        <div class="space-y-2">
+            <h1 class="font-display text-2xl text-navy-900">{{ t.error.title }}</h1>
+            <p class="text-sm text-navy-400 leading-relaxed">
+                {{ t.error.subtitle }}
+            </p>
+        </div>
+        <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-navy-900 text-white text-sm font-semibold rounded-xl hover:bg-navy-800 transition-all duration-200 shadow-lg shadow-navy-900/20">
+            {{ t.error.backBtn }}
+        </a>
+    </div>
+</div>
+
+{% endblock %}
